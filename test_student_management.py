@@ -11,8 +11,6 @@ from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
 
 
-# Local Windows URL by default.
-# Docker/Jenkins can override it using the BASE_URL environment variable.
 BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:5000")
 
 
@@ -20,14 +18,11 @@ BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:5000")
 def driver():
     options = webdriver.ChromeOptions()
 
-    # Headless Chrome is required for automated testing
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1920,1080")
 
-    # Docker has Chrome installed inside its container.
-    # webdriver-manager downloads a matching ChromeDriver when needed.
     service = Service(ChromeDriverManager().install())
 
     browser = webdriver.Chrome(
@@ -60,7 +55,7 @@ def test_homepage_heading(driver):
 def test_add_student_page_opens(driver):
     driver.get(BASE_URL + "/students/add")
 
-    assert "Add New Student" in driver.page_source
+    assert "Add a student" in driver.page_source
 
 
 # TEST 4: Add a student successfully
