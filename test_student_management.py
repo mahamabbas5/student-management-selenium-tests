@@ -1,4 +1,5 @@
 
+import os
 import uuid
 import pytest
 
@@ -10,22 +11,23 @@ from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
 
 
-BASE_URL = "http://127.0.0.1:5000"
+# Local Windows URL by default.
+# Docker/Jenkins can override it using the BASE_URL environment variable.
+BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:5000")
 
 
 @pytest.fixture
 def driver():
     options = webdriver.ChromeOptions()
 
-    options.binary_location = (
-        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
-    )
-
-    # Run Chrome in headless mode
+    # Headless Chrome is required for automated testing
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--window-size=1920,1080")
 
+    # Docker has Chrome installed inside its container.
+    # webdriver-manager downloads a matching ChromeDriver when needed.
     service = Service(ChromeDriverManager().install())
 
     browser = webdriver.Chrome(
